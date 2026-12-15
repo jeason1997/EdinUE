@@ -2,6 +2,8 @@
 
 *Edinburgh Old Town — A Blender Reconstruction*
 
+**GPT-6.3 Astra · Codex · Blender · Python**
+
 **简体中文** · [English](README.en.md)
 
 **[走进爱丁堡老城 · Explore Edinburgh’s Old Town](https://w1379.com/works/edinburgh/)**
@@ -10,7 +12,7 @@
 
 雨停了，韦弗利桥上还有人撑着伞。隔着车流望去，老城的窗台、屋脊和烟囱层层叠在一起。走到桥头，才看见一条路绕过街角的圆塔，沿着山坡蜿蜒而上。
 
-我在 Blender 里重建了从韦弗利桥到皇家一英里的这段路。先用 Python 读取街道和高程数据，再逐段搭出桥梁、站房、砂岩立面、石阶与屋顶。十四张照片和十四段运镜共用这座街区。打开工程，可以走下桥，也可以转过身，沿着刚才的路望回去。
+我在 Codex 中使用 GPT-6.3 Astra 编写 Python 脚本，在 Blender 里重建了从韦弗利桥到皇家一英里的这段路。先读取街道和高程数据，再逐段搭出桥梁、站房、砂岩立面、石阶与屋顶。十四幅静帧和十四段运镜共用这座街区。打开工程，可以走下桥，也可以转过身，沿着刚才的路望回去。
 
 **[下载 44 秒短片 · 1080p / 24 fps](https://github.com/w1379/Edinburgh-Through-the-Lens/releases/download/v1.0.0/The.Flowers.of.Edinburgh.mp4)**　·　[创作提示词](docs/prompt.md)　·　[影片与配乐](docs/film.md)　·　[重建工程](#build)　·　[制作记录](docs/process.md)
 
@@ -51,7 +53,7 @@ Cockburn Street 还留着天光。转进窄巷，门上的两盏壁灯已经照�
 
 走上高街，抬头就能看清圣吉尔斯大教堂高窗上的石雕花格。转进窄巷，沿石阶往下望，桥边那座纪念碑的尖顶又出现在两面石墙之间。
 
-[七个精选机位](manifests/selection.json) 保留摄影集原编号。点击图片可查看长边 1920 像素的 WebP。照片和影片使用 Blender Cycles 渲染，经 NVIDIA DLSS 5 处理。参考摄影只用于取景和色调比对。
+[七个精选机位](manifests/selection.json) 保留原工程的机位编号。点击图片可查看长边 1920 像素的 WebP。静帧和影片使用 Blender Cycles 渲染，经 NVIDIA DLSS 5 处理。参考照片只用于取景和色调比对。
 
 <a id="build"></a>
 
@@ -70,7 +72,7 @@ python tools/build.py prints
 python tools/build.py preview --view 01
 ```
 
-打开 **`Waverley Bridge - Prints.blend`**，右上角可以切换 14 个场景。精选机位带 ★，相机自定义属性 `Selection` 记录[摄影集原顺序](manifests/selection.json)，与本页的展示顺序略有不同。数字键盘 0 可进出相机，F12 可渲染当前机位。最后一条命令生成低采样校样 `iterations/proof-01.png`。
+打开 **`Waverley Bridge - Prints.blend`**，右上角可以切换 14 个场景。精选机位带 ★，相机自定义属性 `Selection` 记录[静帧原顺序](manifests/selection.json)，与本页的展示顺序略有不同。数字键盘 0 可进出相机，F12 可渲染当前机位。最后一条命令生成低采样校样 `iterations/proof-01.png`。
 
 ```powershell
 python tools/build.py reel
@@ -82,10 +84,10 @@ python tools/build.py reel
 | --- | --- |
 | 桥上的原机位与实地资料 | [五点定位](docs/camera.md) · [建筑与高程依据](docs/survey.md) |
 | 石材、窗洞与湿地反射 | [砂岩](src/stone.py) · [立面风化](src/weather.py) · [路面](src/roadsurface.py) · [积水](src/rainbed.py) |
-| 从取景到剪辑 | [照片](src/folio.py) · [分镜](src/itinerary.py) · [运镜](src/choreography.py) · [编曲](sound/flowers.py) |
+| 从取景到剪辑 | [静帧](src/folio.py) · [分镜](src/itinerary.py) · [运镜](src/choreography.py) · [编曲](sound/flowers.py) |
 | 运行、改模和核验 | [构建说明](AGENTS.md) · [复现记录](docs/verification.md) · [数据及素材署名](THIRD_PARTY.md) |
 
-街区围绕摄影与运镜路线建模，远景主要保留天际线与遮挡关系，部分商铺只做了橱窗后的进深。数据来自 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 和 Scottish Public Sector LiDAR。材质与天空来自 [Poly Haven](https://polyhaven.com/)。
+街区围绕静帧机位与运镜路线建模，远景主要保留天际线与遮挡关系，部分商铺只做了橱窗后的进深。数据来自 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 和 Scottish Public Sector LiDAR。材质与天空来自 [Poly Haven](https://polyhaven.com/)。
 
 ## 许可与署名
 

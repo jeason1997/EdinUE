@@ -1,5 +1,7 @@
 # Edinburgh Old Town — A Blender Reconstruction
 
+**GPT-6.3 Astra · Codex · Blender · Python**
+
 [简体中文](README.md) · **English**
 
 **[Watch the film and explore the Old Town](https://w1379.com/works/edinburgh/)** · [Download the film (MP4, 1080p, 24 fps)](https://github.com/w1379/Edinburgh-Through-the-Lens/releases/download/v1.0.0/The.Flowers.of.Edinburgh.mp4) · [Build the Blender projects](#build)
@@ -8,7 +10,7 @@ The interactive gallery brings together a 44-second film, *The Flowers of Edinbu
 
 The rain has stopped, but a few umbrellas are still up on Waverley Bridge. Beyond the traffic, rows of windows, rooftops and chimneys rise one behind another. Only when you reach the end of the bridge can you see the street curling round a turret and winding uphill.
 
-I rebuilt this walk from Waverley Bridge to the Royal Mile in Blender. I used Python to read street maps and elevation data, then built the bridge, station buildings, sandstone façades, stone steps and rooftops in sections. All fourteen stills and fourteen moving shots share the same streets. Open either project and you can walk off the bridge, turn around and look back the way you came.
+I used GPT-6.3 Astra in Codex to write the Python scripts that recreate the walk from Waverley Bridge to the Royal Mile in Blender. The scripts read street maps and elevation data, then build the bridge, station buildings, sandstone façades, stone steps and rooftops in sections. All fourteen stills and fourteen moving shots share the same streets. Open either project and you can walk off the bridge, turn around and look back the way you came.
 
 <p align="center">
   <a href="docs/gallery/01-waverley-bridge.webp"><img src="docs/gallery/01-waverley-bridge.webp" width="640" alt="Looking south from Waverley Bridge past a red taxi and two corner towers to the crown spire of St Giles’ Cathedral"></a>
@@ -63,7 +65,7 @@ The stills and the film each have an editable Blender project. Both use the same
 
 Use **Python 3.12** and **Blender 5.2 LTS**. Allow at least 3 GB of free disk space. The asset step downloads about 296 MiB of textures and skies from Poly Haven.
 
-### Still photographs
+### Rendered stills
 
 Run these commands in Windows PowerShell from the repository root. Skip the first line if `blender` is already on your `PATH`.
 
