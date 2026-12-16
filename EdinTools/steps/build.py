@@ -40,10 +40,10 @@ for actor in E.get_all_level_actors():
 cam=spawn(u.CineCameraActor,(0,0,6577),3.036,-90)
 setp(cam,auto_activate_for_player=u.AutoReceiveInput.PLAYER0)
 comp=cam.get_cine_camera_component()
-film=comp.get_editor_property('filmback');setp(film,sensor_width=28.837,sensor_height=36.0)
+film=u.CameraFilmbackSettings();setp(film,sensor_width=28.837,sensor_height=36.0)
 setp(comp,filmback=film,current_focal_length=107.56,constrain_aspect_ratio=True)
-focus=comp.get_editor_property('focus_settings');setp(focus,focus_method=u.CameraFocusMethod.DISABLE);setp(comp,focus_settings=focus)
-pp=comp.get_editor_property('post_process_settings')
+focus=u.CameraFocusSettings();setp(focus,focus_method=u.CameraFocusMethod.DISABLE);setp(comp,focus_settings=focus)
+pp=u.PostProcessSettings()
 for k,val in dict(auto_exposure_min_brightness=0.,auto_exposure_max_brightness=0.,auto_exposure_bias=0.,motion_blur_amount=0.,vignette_intensity=.15,path_tracing_max_bounces=12,path_tracing_samples_per_pixel=512,path_tracing_enable_denoiser=True).items():
  try:setp(pp,**{'override_'+k:True,k:val})
  except Exception as ex:u.log_warning(str(ex))
