@@ -1,0 +1,21 @@
+import unreal as u
+A=u.EditorAssetLibrary;M=u.MaterialEditingLibrary
+mat=A.load_asset('/Game/Overcast')
+M.delete_all_material_expressions(mat)
+def node(c,x):
+ return M.create_material_expression(mat,c,x,0)
+eye=node(u.MaterialExpressionCameraVectorWS,-1350)
+neg=node(u.MaterialExpressionMultiply,-1050);neg.set_editor_property('const_b',-1.)
+assert M.connect_material_expressions(eye,'',neg,'A')
+cloud=node(u.MaterialExpressionTextureSample,-800)
+cloud.set_editor_property('texture',A.load_asset('/Game/CloudCover'))
+assert M.connect_material_expressions(neg,'',cloud,'UVs')
+a=u.CustomInput();a.set_editor_property('input_name','Sky')
+c=node(u.MaterialExpressionCustom,-390)
+c.set_editor_property('inputs',[a]);c.set_editor_property('output_type',u.CustomMaterialOutputType.CMOT_FLOAT3)
+c.set_editor_property('code','return .43+clamp(Sky,.04,1.45)*float3(.65,.69,.70);')
+assert M.connect_material_expressions(cloud,'',c,'Sky')
+assert M.connect_material_property(c,'',u.MaterialProperty.MP_EMISSIVE_COLOR)
+M.recompile_material(mat)
+assert A.save_loaded_asset(mat,False)
+u.log_warning('SKY_DONE')

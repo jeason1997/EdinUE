@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>韦弗利桥 · 原生分辨率滑块对比</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111619;color:#eef2ef;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif}main{width:min(94vw,1080px);margin:16px auto}header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}h1{font-size:18px;font-weight:550;margin:0}a,small{color:#a4cbc6}a{text-decoration:none}button,select{font:inherit;color:inherit;background:#202a2e;border:1px solid #445154;border-radius:7px;padding:7px;cursor:pointer}button:hover{background:#35484a}section{margin:12px 0}select{flex:1;min-width:0}figure{margin:0 auto;position:relative;aspect-ratio:2488/3106;width:min(100%,1080px,calc((100dvh - 194px)*.80103));min-width:min(100%,300px);overflow:hidden;touch-action:none;cursor:ew-resize;user-select:none;--x:50%;background:#242a2c}canvas{position:absolute;width:100%;height:100%}#left{clip-path:inset(0 calc(100% - var(--x)) 0 0)}i{position:absolute;left:var(--x);height:100%;border-left:2px solid white;filter:drop-shadow(0 1px 3px #0009)}i:after{content:'‹  ›';white-space:pre;position:absolute;top:50%;transform:translate(-52%,-50%);border-radius:50%;background:#fffe;color:#182425;width:38px;text-align:center;font:700 21px/38px Arial}b{position:absolute;top:9px;background:#101a20dc;padding:4px 9px;border-radius:5px;font-weight:500}#l{left:9px}#r{right:9px}input{width:100%;accent-color:#89d5c9;margin:13px 0}footer{color:#b9c5c5;font-size:12px}footer button{padding:4px 9px}body.zoom main,body.zoom figure{width:2488px}body.zoom header,body.zoom nav,body.zoom footer{position:sticky;left:2vw;width:94vw}body.zoom nav{top:0;background:#111619;z-index:3;padding:6px 0}body.zoom main{margin-inline:auto}#error{color:#ffb99f}
+nav{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:8px}nav button{font-size:12px;padding:4px 7px}nav button[aria-pressed=true]{background:#bce9d9;color:#182323}figure{width:min(100%,1080px,calc((100dvh - 246px)*.80103))}</style>
+<main><header><h1>韦弗利桥 · 01 号机位</h1><small>2488 × 3106</small><a href="Images/CyclesNative.png">Blender 原图 ↗</a> <a href="Images/PathNative_0000.png">UE 原图 ↗</a></header>
+<section><select id="a" aria-label="左图"></select><button id="swap" aria-label="交换左右">⇄</button><select id="b" aria-label="右图"></select></section>
+<nav><button data-v="0">全景</button> <button id="native">原尺寸 / 适应窗口</button> <button data-v="1">积水与倒影</button> <button data-v="2">出租车</button> <button data-v="3">建筑玻璃</button> <button data-v="4">公交车窗</button> <button data-v="5">坡道车灯</button> <button data-v="6">白货车与倒影</button></nav><figure><canvas id="right" width="2488" height="3106"></canvas><canvas id="left" width="2488" height="3106"></canvas><i></i><b id="l"></b><b id="r"></b></figure>
+<input id="slider" type="range" min="0" max="100" step=".1" value="50" aria-label="对比分界线">
+<footer><button onclick="cut(100)">只看左图</button><button onclick="cut(50)">居中</button><button onclick="cut(0)">只看右图</button></footer>
+<p id="error"></p><small>拖动分界线或滑杆比较。两侧保留各自的相机构图，局部有轻微偏移。<br>Blender Cycles · OptiX · 原生贴图与倒角 · 最高 156 采样 · 6 次反弹<br>UE 5.8 · 电影渲染队列 · 1024 空间采样 × 1 时间采样 · 最多 12 次反弹</small></main>
+<script>
+const $=id=>document.getElementById(id),a=$('a'),b=$('b'),bar=$('slider'),fig=document.querySelector('figure')
+const choices=[['Blender · Cycles OptiX','CyclesNative.png'],['UE5 · Path Tracer','PathNative_0000.png']]
+for(const sel of [a,b]) for(const [label,file] of choices)sel.add(new Option(label,file))
+b.selectedIndex=1
+function cut(x){bar.value=x;const n=Number(bar.value);fig.style.setProperty('--x',n+'%');$('l').hidden=n<32;$('r').hidden=n>68}
+function drag(e){const box=fig.getBoundingClientRect();cut((e.clientX-box.left)/box.width*100)}
+fig.onpointerdown=e=>{fig.setPointerCapture(e.pointerId);drag(e)}
+fig.onpointermove=e=>{if(fig.hasPointerCapture(e.pointerId))drag(e)}
+bar.oninput=()=>cut(bar.value)
+let version=0,region=0
+const areas=[[0,0,1],[189,472,2.56],[156,517,3],[205,120,2.4],[346,484,2.7],[212,488,7],[309,530,7]]
+function setView(n){region=n;for(const el of document.querySelectorAll('[data-v]'))el.setAttribute('aria-pressed',String(+el.dataset.v===n));refresh()}
+for(const el of document.querySelectorAll('[data-v]'))el.onclick=()=>setView(+el.dataset.v)
+function refresh(){
+ const rev=++version;$('error').textContent=''
+ for(const [sel,id] of [[a,'left'],[b,'right']]){
+ const image=new Image(),ctx=$(id).getContext('2d');ctx.clearRect(0,0,2488,3106)
+ $(id[0]).textContent=sel.selectedOptions[0].text
+ image.onload=()=>{if(rev!==version)return;ctx.imageSmoothingQuality='high';const [x,y,z]=areas[region];ctx.drawImage(image,image.width*x/622,image.height*y/776,image.width/z,image.height/z,0,0,2488,3106)}
+ image.onerror=()=>{if(rev===version)$('error').textContent='图片加载失败，请将此页与 Images 文件夹放在一起。'}
+ image.src='Images/'+sel.value
+ }
+}
+a.onchange=b.onchange=refresh
+$('swap').onclick=()=>{const x=a.value;a.value=b.value;b.value=x;refresh()}
+a.onchange=()=>{b.selectedIndex=1-a.selectedIndex;refresh()}
+b.onchange=()=>{a.selectedIndex=1-b.selectedIndex;refresh()}
+function jump(){setView(location.hash==='#van'?6:location.hash==='#hill'?5:0)}
+window.addEventListener('hashchange',jump)
+$('native').onclick=()=>{const big=document.body.classList.toggle('zoom');if(big){window.scrollTo((document.body.scrollWidth-innerWidth)/2,fig.offsetTop+(fig.offsetHeight-innerHeight)/2)}else window.scrollTo(0,0)}
+cut(50);jump()
+</script></html>

@@ -6,3 +6,6 @@
 *.webp binary
 *.tif binary
 *.osm -diff
+
+*.cmd text eol=crlf
+*.py text eol=lf

@@ -49,3 +49,20 @@ __pycache__/
 *_360_TB.*
 .DS_Store
 Thumbs.db
+
+# EdinUE source only
+!/EdinUE.uproject
+!/EdinUE.md
+!/EdinTools/
+!/Config/
+/Config/*
+!/Config/DefaultInput.ini
+!/Config/DefaultEngine.ini
+!/Content/
+/Content/*
+!/Content/Python/
+/Content/Python/*
+!/Content/Python/*.py
+*.uasset
+*.umap
+*.fbx
