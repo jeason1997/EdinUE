@@ -100,9 +100,12 @@ def compare():
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser()
-    ap.add_argument('stage',nargs='?',default='all',choices=('all','prepare','export','ue','proof','lumen','compare','build'))
+    ap.add_argument('stage',nargs='?',default='all',choices=('all','prepare','export','ue','proof','lumen','compare','build','album'))
     ap.add_argument('--resume-group',type=int,choices=range(len(groups)),default=0)
     a=ap.parse_args()
+    if a.stage=='album':
+        import album
+        album.main()
     if a.stage in ('all','build','prepare'):prepare()
     if a.stage in ('all','build','export'):export()
     if a.stage in ('all','build','ue'):assemble(a.resume_group)

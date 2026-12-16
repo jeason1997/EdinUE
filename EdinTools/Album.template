@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>爱丁堡 · 镜头对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#131619;color:#efede6;font:14px system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}header,footer,nav{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap;padding:12px}
+h1{font:normal 22px Georgia,serif;margin:0}small{color:#acb1b7}button,select,a{color:inherit;text-decoration:none;font:inherit;background:#202529;border:1px solid #41474c;border-radius:6px;padding:6px 10px;cursor:pointer}button:hover,a:hover{border-color:#efc797}main{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;background:#090b0c}
+figure{margin:0;position:relative;touch-action:none;user-select:none;cursor:ew-resize;--split:50%}img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#left{clip-path:inset(0 calc(100% - var(--split)) 0 0)}i{position:absolute;left:var(--split);width:2px;background:white;top:0;bottom:0;box-shadow:0 0 4px #111;pointer-events:none}i:after{content:'‹ ›';position:absolute;top:50%;transform:translate(-50%,-50%);background:white;border-radius:50%;width:34px;line-height:34px;text-align:center;color:#16191c;font: bold 20px/34px system-ui}
+input{width:min(33vw,440px);accent-color:#edbe8e}footer{padding-top:0}#msg{color:#fc9}select{max-width:70vw}
+</style>
+<header><h1>Edinburgh</h1><button id=prev aria-label=上一张>‹</button><select id=pick aria-label=机位></select><button id=next aria-label=下一张>›</button><small id=res></small><button id=zoom>原始尺寸</button><span id=msg></span></header>
+<main><figure><img id=right alt="UE5"><img id=left alt="Blender"><i></i></figure></main>
+<nav><a id=srcL target=_blank>Blender · Cycles ↗</a><input type=range min=0 max=1000 value=500 aria-label=分割位置><a id=srcR target=_blank>UE5 · Path Tracer ↗</a></nav>
+<footer><small>拖动画面或滑块对比 · 左右方向键切换机位 · 原始尺寸下按住 Shift 拖动平移</small></footer>
+<script>
+const rows=__ROWS__, $=s=>document.querySelector(s), box=$('figure'),main=$('main'),bar=$('input'),pick=$('select');
+let raw=false,row,pan;
+rows.forEach(([k,cn,en])=>pick.add(new Option(k+'  '+cn+' · '+en,k)));
+function fit(){
+ const scale=raw?1:Math.min(main.clientWidth/row[3],main.clientHeight/row[4]);
+ box.style.width=Math.floor(row[3]*scale)+'px';box.style.height=Math.floor(row[4]*scale)+'px'
+}
+function show(){
+ row=rows.find(x=>x[0]===location.hash.slice(1))||rows[0];pick.value=row[0];$('#res').textContent=row[3]+' × '+row[4];fit();
+ $('#msg').textContent='载入中';let done=0;box.style.visibility='hidden';
+ for(const [img,link,n] of [['#left','#srcL',5],['#right','#srcR',6]]){
+ $(img).onload=()=>{if(++done===2){box.style.visibility='visible';$('#msg').textContent=''}};$(img).onerror=()=>$('#msg').textContent='图片载入失败';$(img).src=$(link).href=row[n]}
+ main.scrollTo((main.scrollWidth-main.clientWidth)/2,(main.scrollHeight-main.clientHeight)/2)
+}
+function jump(d){location.hash=rows[(pick.selectedIndex+d+rows.length)%rows.length][0]}
+$('#prev').onclick=()=>jump(-1);$('#next').onclick=()=>jump(1);pick.onchange=()=>location.hash=pick.value;
+onkeydown=e=>{if(e.target===pick||e.target===bar)return;if(e.key==='ArrowLeft')jump(-1);if(e.key==='ArrowRight')jump(1)};
+$('#zoom').onclick=()=>{raw=!raw;$('#zoom').textContent=raw?'适应窗口':'原始尺寸';fit();main.scrollTo((main.scrollWidth-main.clientWidth)/2,(main.scrollHeight-main.clientHeight)/2)};
+bar.oninput=()=>box.style.setProperty('--split',bar.value/10+'%');
+box.onpointerdown=e=>{box.setPointerCapture(e.pointerId);pan=e.shiftKey&&[e.clientX+main.scrollLeft,e.clientY+main.scrollTop];box.onpointermove(e)};
+box.onpointermove=e=>{if(!box.hasPointerCapture(e.pointerId))return;if(pan)return main.scrollTo(pan[0]-e.clientX,pan[1]-e.clientY);
+const r=box.getBoundingClientRect();bar.value=1000*(e.clientX-r.left)/r.width;bar.oninput()};
+onhashchange=show;onresize=fit;show()
+</script></html>
