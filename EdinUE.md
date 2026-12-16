@@ -39,3 +39,4 @@ $env:UE_CMD = 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEd
 Blender 原生图使用未简化的 Prints 工程、原始贴图、倒角和 156 采样上限。只有 UE 转换阶段使用独立的临时导出设置，保留此前的车漆、玻璃、地面积水和灯光处理。UE 路径追踪使用 1024 空间采样、1 时间采样、12 次反弹和 2 × 2 分块。不同引擎的移轴、材质与照明有差异。显卡、驱动、软件补丁、着色器和随机采样可能改变个别像素。
 
 仓库只新增代码、配置和页面模板。原作者已经跟踪的地理数据、示例和许可文件保留。生成的 .blend、FBX、贴图、.uasset、.umap、渲染结果和缓存均只存放在本机。
+渲染后脚本自动输出参考图与本机结果的 8 位 RGB 像素校验结论。也可单独运行 `Work\venv\Scripts\python.exe EdinTools\check_frames.py`。MATCH 表示显示用的 RGB 像素相同。DIFFERENT 表示至少一个像素有差异，不能单凭哈希判断差异大小。PNG 元数据和 Blender 16 位图的低 8 位不参与此检查。

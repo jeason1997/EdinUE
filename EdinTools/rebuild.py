@@ -109,3 +109,4 @@ if __name__=='__main__':
     if a.stage=='proof':render('Proof')
     if a.stage=='lumen':render('LumenProof')
     if a.stage in ('all','compare'):compare()
+    if a.stage in ('all','compare','proof'):subprocess.run([sys.executable,'EdinTools/check_frames.py'], check=True)
