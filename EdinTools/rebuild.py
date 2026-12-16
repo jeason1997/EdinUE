@@ -19,6 +19,10 @@ blender=tool('BLENDER','blender.exe',Path(os.environ.get('LOCALAPPDATA',''))/'Pr
 os.environ['BLENDER']=blender
 ue=tool('UE_CMD','UnrealEditor-Cmd.exe',Path(os.environ.get('ProgramFiles',''))/'Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe')
 project=root/'EdinUE.uproject'
+# UE inserts a machine-specific AndroidFileServer token on first launch.
+ini=root/'Config/DefaultEngine.ini'
+if not ini.exists():
+    shutil.copyfile(root/'EdinTools/DefaultEngine.ini.template',ini)
 blend=root/'Waverley Bridge - Prints.blend'
 steps=root/'EdinTools/steps'
 
