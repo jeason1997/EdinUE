@@ -73,7 +73,7 @@ def export():
         actual=len(list(Path(folder).glob('*.fbx')))
         if actual!=count:raise SystemExit(f'{folder}: expected {count}, got {actual}')
 
-groups=['import_detail correct','build adjust enhance','fleet weather relight','vehicles skydome low','shower aa headlights','path1080 pt_audit']
+groups=['import_detail correct','build','adjust enhance','fleet weather relight','vehicles skydome low','shower aa headlights','path1080 pt_audit']
 def assemble(start=0):
     if start==0 and Path('Content/BridgeView.umap').exists():
         raise SystemExit('Existing map protected. Rebuild in a fresh clone.')

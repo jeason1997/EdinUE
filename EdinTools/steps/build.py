@@ -72,8 +72,4 @@ for i in range(23):
  ob.set_actor_label('Bridge_%03d'%i)
  ob.set_actor_location(u.Vector(0,0,0),False,True)
 L.save_current_level()
-import mrq_stills
-if not A.does_asset_exist('/Game/View01'):
- seq=mrq_stills.create_sequence_from_selection('View01',1,'/Game',cam);save(seq)
 u.log_warning('BRIDGE_READY')
-
