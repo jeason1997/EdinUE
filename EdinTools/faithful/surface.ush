@@ -1,0 +1,80 @@
+// 三维梯度噪声，使用与 Cycles 相同的整型格点和种子约定。
+// 参考 Blender Cycles 的 Perlin 噪声与 lookup3 哈希，独立 HLSL 实现。
+struct FEdinOps {
+ uint rot(uint x,uint k){return (x<<k)|(x>>(32-k));}
+ uint scramble(uint3 v,uint n){
+  uint3 h=v+uint(0xdeadbeefu+13u+4u*n);
+  uint a=h.x,b=h.y,c=h.z;
+  c=(c^b)-rot(b,14);a=(a^c)-rot(c,11);b=(b^a)-rot(a,25);
+  c=(c^b)-rot(b,16);a=(a^c)-rot(c,4);b=(b^a)-rot(a,14);
+  return (c^b)-rot(b,24);
+ }
+ float3 shift(float key){
+  return 100.+float3(scramble(uint3(asuint(key),0,0),2),scramble(uint3(asuint(key),asuint(1.f),0),2),scramble(uint3(asuint(key),asuint(2.f),0),2))*(100./4294967295.);
+ }
+ float gradient(int3 cell,float3 v){
+  uint h=scramble(uint3(cell),3)&15u;
+  float a=h<8?v.x:v.y;
+  float b=h<4?v.y:((h==12||h==14)?v.x:v.z);
+  return ((h&1)!=0?-a:a)+((h&2)!=0?-b:b);
+ }
+ float per(float3 p){
+  int3 cell=int3(floor(p));float3 t=frac(p);
+  float3 w=t*t*t*(t*(6.*t-15.)+10.);
+  float r=0;
+  [unroll] for(int j=0;j<8;j++){
+   int3 o=int3(j&1,(j>>1)&1,j>>2);
+   float3 k=lerp(1.-w,w,float3(o));
+   r+=gradient(cell+o,t-float3(o))*k.x*k.y*k.z;
+  }
+  return r*.982;
+ }
+ float noise3(float3 p,float layers,float gain,float lac,float dist,float band){
+  if(dist!=0)p+=dist*float3(per(p+shift(0.)),per(p+shift(1.)),per(p+shift(2.)));
+  if(band>0)p+=shift(band);
+  float value=0.,weight=1.,total=0.;
+  [loop]for(int j=0;j<=int(layers);j++){
+   value+=per(p)*weight;total+=weight;p*=lac;weight*=gain;
+  }
+  float f=frac(layers);
+  float v=value/max(total,.00001);
+  if(f>0)v=lerp(v,(value+per(p)*weight)/max(total+weight,.00001),f);
+  return .5+.5*v;
+ }
+ float3 site(float3 p,float rand){
+  uint3 h=asuint(p);
+  return p+rand*float3(scramble(h,3),scramble(h.yzx,3),scramble(h.zxy,3))/4294967295.;
+ }
+ float4 cell3(float3 p,float rand,bool edge){
+  float3 best=0.,c=floor(p);float ds=1e10;
+  [loop]for(int j=0;j<27;j++){
+   float3 pos=site(c+float3(j%3,j/3%3,j/9)-1.,rand);
+   float d=dot(pos-p,pos-p);
+   if(d<ds){ds=d;best=pos;}
+  }
+  float res=sqrt(ds);
+  if(edge){res=1e10;
+   [loop]for(int j=0;j<27;j++){
+    float3 other=site(c+float3(j%3,j/3%3,j/9)-1.,rand);
+    float3 d=other-best;
+    if(dot(d,d)>.00001)res=min(res,dot((other+best)*.5-p,normalize(d)));
+   }
+  }
+  return float4(res,site(floor(best),1.)-floor(best));
+ }
+ float fr(float ior,float nv){
+  float a=saturate(abs(nv)),b=sqrt(max(0.,ior*ior-1.+a*a));
+  float f=(a-b)/max(.00001,a+b),g=(ior*ior*a-b)/max(.00001,ior*ior*a+b);
+  return .5*(f*f+g*g);
+ }
+ float3 boxMap(Texture2D tex,SamplerState sm,float3 p,float3 n,float blend){
+  float3 w=abs(n);w/=max(.0001,w.x+w.y+w.z);
+  w=saturate((w-max(w.x,max(w.y,w.z))+blend)/max(.00001,blend));
+  w/=max(.0001,w.x+w.y+w.z);
+  float3 a=tex.SampleLevel(sm,float2(n.x<0.?1.-p.y:p.y,1.-p.z),0).rgb;
+  float3 b=tex.SampleLevel(sm,float2(n.y>0.?1.-p.x:p.x,1.-p.z),0).rgb;
+  float3 c=tex.SampleLevel(sm,float2(n.z<0.?1.-p.x:p.x,1.-p.y),0).rgb;
+  return a*w.x+b*w.y+c*w.z;
+ }
+};
+FEdinOps ops;

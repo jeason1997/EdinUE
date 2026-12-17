@@ -1,6 +1,6 @@
 # 爱丁堡老城 · Blender 三维重建
 
-> **EdinUE · UE 5.8 复现入口**  本仓库基于 [w1379/Edinburgh-Through-the-Lens](https://github.com/w1379/Edinburgh-Through-the-Lens) 的 Blender 重建项目，新增韦弗利桥 01 号机位的 UE 场景、相机控制和双引擎渲染脚本。先阅读 [环境与复现说明](EdinUE.md)，然后在 Windows 终端运行 `EdinTools\Rebuild.cmd`。首次构建前请勿直接打开空的 .uproject。以下为上游项目说明。
+> **EdinUE · UE 5.8**　本仓库基于 [w1379/Edinburgh-Through-the-Lens](https://github.com/w1379/Edinburgh-Through-the-Lens)。完整街区共用一套场景，支持 14 个机位。请先读[完整指南与 AI 提示词](EdinTools/faithful/Guide.zh-CN.md)和[构建说明](EdinTools/faithful/README.md)，在 Windows 仓库根目录运行 `.\EdinTools\Full.cmd all 01` 构建并对比首个机位。生成的 UE 资源不随源码提交。[早期单机位与分镜方案](EdinUE.md)另行保留。以下为上游项目说明。
 
 *Edinburgh Old Town — A Blender Reconstruction*
 
