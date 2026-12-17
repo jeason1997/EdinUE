@@ -1,13 +1,12 @@
-"""创建隔离的完整工程，不改动旧关卡。"""
+"""使用根目录工程，保留现有输入设置。"""
 from pathlib import Path
-import os,json,shutil
-root=Path(os.environ['EDIN_ROOT'])
-p=root/'Work/Full/City'
+import os,shutil
+project=Path(os.environ['EDIN_PROJECT'])
+assert project.is_file(),project
+p=project.parent
 for d in ['Content','Config','Saved']:(p/d).mkdir(exist_ok=True,parents=True)
-cfg=json.loads((root/'EdinUE.uproject').read_text())
-for name in ['USDImporter','InterchangeOpenUSD']:
- cfg['Plugins'].append(dict(Name=name,Enabled=True))
-(p/'FullCity.uproject').write_text(json.dumps(cfg,indent=2))
-ini=(root/'EdinTools/DefaultEngine.ini.template').read_text()
-ini=ini.replace('r.PathTracing=True','r.PathTracing=True\nr.ClearCoatNormal=True').replace('/Game/BridgeView','/Engine/Maps/Entry')
-(p/'Config/DefaultEngine.ini').write_text(ini)
+ini=p/'Config/DefaultEngine.ini'
+if not ini.exists():shutil.copyfile(p/'EdinTools/DefaultEngine.ini.template',ini)
+s=ini.read_text(encoding='utf-8-sig').replace('/Game/BridgeView','/Game/FullView')
+if 'r.ClearCoatNormal=' not in s:s=s.replace('r.PathTracing=True','r.PathTracing=True\nr.ClearCoatNormal=True')
+ini.write_text(s,encoding='utf8')

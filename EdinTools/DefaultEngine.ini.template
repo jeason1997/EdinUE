@@ -2,6 +2,7 @@
 r.SkinCache.CompileShaders=True
 r.RayTracing=True
 r.PathTracing=True
+r.ClearCoatNormal=True
 r.DynamicGlobalIlluminationMethod=1
 r.ReflectionMethod=1
 r.GenerateMeshDistanceFields=True
@@ -43,7 +44,7 @@ PercentageUnusedShaderCompilingThreads=80
 
 
 [/Script/EngineSettings.GameMapsSettings]
-EditorStartupMap=/Game/BridgeView
-GameDefaultMap=/Game/BridgeView
+EditorStartupMap=/Game/FullView
+GameDefaultMap=/Game/FullView
 
 

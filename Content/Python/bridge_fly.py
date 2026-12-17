@@ -1,4 +1,4 @@
-"""Free camera for BridgeView in Play In Editor. Never move the editor actor."""
+"""仅控制 Play 会话中的相机副本，退出后编辑器机位保持不变。"""
 import math
 import unreal as u
 
@@ -7,10 +7,15 @@ def key(name):
     k.import_text(name)
     return k
 
-keys = {s:key(s) for s in 'W S A D Q E LeftShift LeftControl RightMouseButton R Z X Left Right Up Down'.split()}
+keys = {s:key(s) for s in 'W S A D Q E LeftShift LeftControl RightMouseButton R Z X Left Right Up Down PageUp PageDown'.split()}
 
 class Flight:
-    def __init__(self, world, pc, camera):
+    def __init__(self, world, pc, cameras):
+        self.cameras = cameras
+        self.index = 0
+        self.zone = 0
+        self.previous_step = None
+        camera = cameras[0]
         self.world, self.pc, self.camera = world, pc, camera
         self.lens = camera.get_cine_camera_component()
         self.lens.set_mobility(u.ComponentMobility.MOVABLE)
@@ -25,6 +30,31 @@ class Flight:
     def update(self, dt):
         down = lambda name: self.pc.is_input_key_down(keys[name])
         axis = lambda a,b: int(down(a))-int(down(b))
+        pressed = axis('PageDown','PageUp')
+        if self.previous_step is None and pressed:
+            return
+        step = pressed if pressed != self.previous_step else 0
+        if self.zone:
+            step = self.previous_step if not pressed else 0
+        self.previous_step = pressed
+        if step and self.zone:
+            target = (self.zone - 1 + step) % 14 + 1
+            name = '/Game/Zones/Street%02d' % target
+            from pathlib import Path
+            if (Path(__file__).resolve().parents[1]/'Zones'/('Street%02d.umap' % target)).is_file():
+                u.GameplayStatics.open_level(self.world,name)
+            return
+        if step:
+            self.camera.set_actor_transform(self.home,False,True)
+            self.lens.set_editor_property('current_focal_length',self.mm)
+            self.index = (self.index + step) % len(self.cameras)
+            self.camera = self.cameras[self.index]
+            self.lens = self.camera.get_cine_camera_component()
+            self.lens.set_mobility(u.ComponentMobility.MOVABLE)
+            self.home = self.camera.get_actor_transform()
+            self.mm = self.lens.current_focal_length
+        if step or self.pc.get_view_target() != self.camera:
+            self.pc.set_view_target_with_blend(self.camera,0.0)
         c = self.camera
         if down('R'):
             c.set_actor_transform(self.home,False,True)
@@ -59,15 +89,26 @@ def tick(dt):
         return
     try:
         if flight is None or flight.world != world:
-            if 'UEDPIE_' not in world.get_path_name() or not world.get_name().endswith('BridgeView'):
+            import re
+            zone=re.search(r'Street(0[1-9]|1[0-4])$',world.get_name())
+            if 'UEDPIE_' not in world.get_path_name() or not zone and not world.get_name().endswith(('FullView','CinemaView')):
                 return
             pc = u.GameplayStatics.get_player_controller(world,0)
             if not pc:
                 return
-            camera = u.GameplayStatics.get_actor_of_class(world,u.CineCameraActor)
-            if not camera:
+            import json
+            from pathlib import Path
+            root = Path(__file__).resolve().parents[2]
+            source = root/'Work/Full/Cameras.json'
+            if not source.exists():
+                source = root/'Work/Verify/Work/Full/Cameras.json'
+            labels=json.loads(source.read_text(encoding='utf8'))
+            actors={a.get_actor_label():a for a in u.GameplayStatics.get_all_actors_of_class(world,u.CineCameraActor)}
+            cameras=[actors[v['name']] for _,v in sorted(labels.items()) if v['name'] in actors]
+            if not cameras:
                 return
-            flight = Flight(world,pc,camera)
+            flight = Flight(world,pc,cameras)
+            flight.zone=int(zone.group(1)) if zone else 0
         if not u.GameplayStatics.is_game_paused(world):
             flight.update(min(dt,.08))
     except Exception as exc:
@@ -80,5 +121,3 @@ def install():
         u.unregister_slate_post_tick_callback(previous)
     globals()['handle'] = u.register_slate_post_tick_callback(tick)
     u.log('BridgeFly installed')
-
-

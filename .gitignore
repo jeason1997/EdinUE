@@ -65,3 +65,4 @@ Thumbs.db
 *.uasset
 *.umap
 *.fbx
+!/PreviewHW.cmd

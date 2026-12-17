@@ -3,7 +3,7 @@ from pathlib import Path
 import json,os,subprocess,time
 root=Path(os.environ['EDIN_ROOT'])
 base=root/'Work/Full'
-project=base/'City/FullCity.uproject'
+project=Path(os.environ.get('EDIN_PROJECT',root/'EdinUE.uproject'))
 script=Path(__file__).resolve().with_name('ingest.py')
 files=sorted((base/'Meshes').glob('M*.npz'))
 def batch(lo,hi):

@@ -1,6 +1,6 @@
 # 爱丁堡老城 · Blender 三维重建
 
-> **EdinUE · UE 5.8**　本仓库基于 [w1379/Edinburgh-Through-the-Lens](https://github.com/w1379/Edinburgh-Through-the-Lens)。完整街区共用一套场景，支持 14 个机位。请先读[完整指南与 AI 提示词](EdinTools/faithful/Guide.zh-CN.md)和[构建说明](EdinTools/faithful/README.md)，在 Windows 仓库根目录运行 `.\EdinTools\Full.cmd all 01` 构建并对比首个机位。生成的 UE 资源不随源码提交。[早期单机位与分镜方案](EdinUE.md)另行保留。以下为上游项目说明。
+> **EdinUE · UE 5.8**　本仓库基于 [w1379/Edinburgh-Through-the-Lens](https://github.com/w1379/Edinburgh-Through-the-Lens)。完整街区共用一套场景，支持 14 个机位。请先读[完整指南与 AI 提示词](EdinTools/faithful/Guide.zh-CN.md)和[构建说明](EdinTools/faithful/README.md)，在 Windows 仓库根目录运行 `.\EdinTools\Full.cmd all 01` 构建并对比首个机位。生成的 UE 资源不随源码提交。构建后打开根目录的 EdinUE.uproject，默认加载 FullView。[早期单机位与分镜方案](EdinUE.md)另行保留。以下为上游项目说明。
 
 *Edinburgh Old Town — A Blender Reconstruction*
 

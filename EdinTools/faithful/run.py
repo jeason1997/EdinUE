@@ -5,9 +5,16 @@ here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here.parent))
 import rebuild as b
 root=b.root
+# 本机精简检出可复用完整数据目录，UE 工程始终使用主目录入口。
+os.environ['EDIN_PROJECT']=str(b.project)
+if not (root/'tools/build.py').exists() and (root/'Work/Verify/tools/build.py').is_file():
+ root=b.root=root/'Work/Verify'
+ b.blend=root/'Waverley Bridge - Prints.blend'
+ os.environ['EDIN_ROOT']=root.as_posix()
+ os.chdir(root)
 base=root/'Work/Full'
 base.mkdir(exist_ok=True,parents=True)
-project=base/'City/FullCity.uproject'
+project=Path(os.environ.get('EDIN_PROJECT',root/'EdinUE.uproject'))
 os.environ['UE_CMD']=b.ue
 for key in ['FAMILIES','TRIAL','LIMIT','REVIEW']:os.environ.pop(key,None)
 def python(name):
@@ -77,13 +84,18 @@ def render(key):
  gallery()
 if __name__=='__main__':
  ap=argparse.ArgumentParser()
- ap.add_argument('stage',choices=['build','setup','verify','geometry','materials','assemble','render','proof','gallery','references','all'])
+ ap.add_argument('stage',choices=['zones','build','setup','verify','geometry','materials','assemble','render','proof','gallery','references','all'])
  ap.add_argument('views',nargs='*',choices=None)
  args=ap.parse_args()
  keys=args.views or ['13','14','01']
  if keys==['all']:keys=[f'{i:02}' for i in range(1,15)]
  assert all(k in [f'{i:02}' for i in range(1,15)] for k in keys)
  def do(s):return args.stage in ('all','build',s)
+ if args.stage=='zones':
+  python('zone_select')
+  for k in (keys if args.views else [f'{i:02}' for i in range(1,15)]):
+   os.environ['ZONE_KEYS']=k
+   ue('zones')
  if do('setup'):setup()
  if do('geometry'):python('batches')
  if do('materials'):materials()

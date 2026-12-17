@@ -1,3 +1,5 @@
+> 以下是历史方案记录。当前请使用[完整街区构建说明](EdinTools/faithful/README.md)，旧版分镜命令已停用。
+
 # EdinUE · 韦弗利桥
 
 本仓库保留 [原作者 w1379 的项目](https://github.com/w1379/Edinburgh-Through-the-Lens) 和提交历史。基础版本为 [1bc5166](https://github.com/w1379/Edinburgh-Through-the-Lens/commit/1bc516634d71f6487d7174be3d831fadf5babc07)。原始代码和模型、渲染图的授权分别见 [LICENSE](LICENSE)、[THIRD_PARTY.md](THIRD_PARTY.md) 与 [CC BY 4.0](LICENSES/CC-BY-4.0.txt)。本分支新增 01 号机位的网格筛选、灯光转换、UE 材质、相机控制及渲染对比。

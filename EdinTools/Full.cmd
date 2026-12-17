@@ -10,5 +10,9 @@ if not exist "Work\venv\Scripts\python.exe" (
 )
 "Work\venv\Scripts\python.exe" -m pip install -r requirements.txt
 if errorlevel 1 exit /b 1
+if /i "%~1"=="zones" (
+  "Work\venv\Scripts\python.exe" -m pip install embreex==4.4.0.post1
+  if errorlevel 1 exit /b 1
+)
 "Work\venv\Scripts\python.exe" EdinTools\faithful\run.py %*
 exit /b %errorlevel%

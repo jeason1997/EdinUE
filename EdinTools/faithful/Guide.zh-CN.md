@@ -71,7 +71,7 @@ python tools/build.py check --project reel
 
 ### 2.1 先认清入口
 
-本指南使用 [Full.cmd](../Full.cmd) 调用 [run.py](run.py)。仓库早期的 Rebuild.cmd、根目录旧工程和 CompareHD.html 对应此前的实现。新的完整工程位于 `Work/Full/City/FullCity.uproject`。首次运行需完整检出上游脚本、数据、素材清单和本地新增工具，不能只复制 .uproject 或只下载上游仓库。
+本指南使用 [Full.cmd](../Full.cmd) 调用 [run.py](run.py)。Rebuild.cmd 也转到同一个构建流程。CompareHD.html 属于历史对照。唯一工程入口为 `EdinUE.uproject`。首次运行需完整检出上游脚本、数据、素材清单和本地新增工具，不能只复制 .uproject 或只下载上游仓库。
 
 Windows 需要 Python 3.12 启动器、Blender 5.2、UE 5.8，离线路径追踪需要支持 DX12 硬件光追的显卡。自动发现失败时通过环境变量 BLENDER 和 UE_CMD 指向各自可执行文件。首次运行会安装依赖和获取素材。原画质 Blender 在本机曾占用约 28 GB，建议串行运行，提前检查系统可提交内存和磁盘空间。
 

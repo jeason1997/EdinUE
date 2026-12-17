@@ -12,7 +12,7 @@
 | `EdinTools\Full.cmd references 13 14` | 补齐缺少的原版图。默认使用 OptiX，设 CYCLES_BACKEND=NONE 可用 CPU |
 | `EdinTools\Full.cmd gallery` | 刷新根目录 CompareCinema.html，仅列出两边都有结果的机位 |
 
-双击 Full.cmd 默认构建工程。所有阶段都以后台命令行运行。输出是 Work/Full/City/FullCity.uproject，启动地图为 FullView。原来的关卡与对比页保持独立。正式离线渲染使用 CinemaView。旧低清队列仅在显式运行 `EdinTools\Full.cmd proof 01` 时使用。原版参考图沿用原工程分辨率与采样。离线命令只为路径追踪进程关闭网格距离场生成，关卡默认保留硬件 Lumen 设置。
+双击 Full.cmd 默认构建工程。所有阶段都以后台命令行运行。输出是 EdinUE.uproject，启动地图为 FullView。Rebuild.cmd 转到 Full.cmd。正式离线渲染使用 CinemaView。旧低清队列仅在显式运行 `EdinTools\Full.cmd proof 01` 时使用。原版参考图沿用原工程分辨率与采样。离线命令只为路径追踪进程关闭网格距离场生成，关卡默认保留硬件 Lumen 设置。
 
 ## 如何核对
 
@@ -44,3 +44,15 @@
 在已构建的完整工程根目录运行 `EdinTools\Full.cmd render 01` 或 `EdinTools\Full.cmd render all`。命令会补齐缺少的参考图，重建电影队列并重新渲染指定机位。输出目录为 Work/Full/Cinema，根目录 CompareCinema.html 提供滑块。CompareHD.html 是旧版对照。
 
 正式队列采用原始宽高、4 × 128 采样和最多 24 次反弹。内存保护会中止当前后台任务并限次重试，不改变采样和几何。CinemaView 已存在时会复用，实时地图手动修改不会自动同步。更换原始工程请使用干净构建目录。
+
+## 编辑器内切换镜头
+
+从根目录打开 EdinUE.uproject，默认进入 FullView。编辑模式在大纲的 Cameras 中查看相机。点击 Play 并让视口获得键盘焦点，Page Down 下一台，Page Up 上一台，首尾循环。WASD 移动，Q/E 下降和上升，按住鼠标右键转向，方向键亦可转向，Shift 加速，Ctrl 慢速，Z/X 变焦，R 恢复当前镜头。切换时恢复上一个镜头原始构图。只控制 Play 副本，不保存到关卡。保留构建生成的 Work/Full/Cameras.json 以按原作顺序排列相机。
+
+## 分区预览
+
+先用 Full.cmd build 生成完整场景，再在根目录运行 `EdinTools\Full.cmd zones`。重建单个分区可用 `EdinTools\Full.cmd zones 01`。这会覆盖指定的生成地图，人工编辑请另存。只提交脚本，生成资源保留在本地。
+
+每个 Street01 至 Street14 关卡引用原模型及材质。离线射线检测覆盖比取景框宽高多 12% 的范围，分开处理透明和不透明物体，保留附近 12 米内物体及部分镜面反射命中物体。按可见表面采样点和灯光作用范围选灯。没有更改原材质、网格细节、灯光强度或采样，但遮挡检测和反射采样是近似的，镜头外物体的反射、间接光和阴影可能有差异。局部地图适合镜头附近浏览，走远或回头可能看到缺失区域。
+
+双击 PreviewHW.cmd 从 Street01 开始，或用 `PreviewHW.cmd 13` 直接进入 Street13。完整漫游使用 `PreviewHW.cmd full`。局部地图不用于离线路径追踪，离线仍使用 CinemaView。
